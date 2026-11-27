@@ -1,21 +1,21 @@
 /**
- * Nethanya & Janod — Google Apps Script backend for RSVP and Wishes.
+ * Madushan & Madushani — Google Apps Script backend for RSVP and Wishes.
  *
- * Paste this whole file into Extensions > Apps Script > Code.gs of the sheet:
- * https://docs.google.com/spreadsheets/d/1nlxVIniD-mDCSwkH07540722RFGsQdlHrkPxHzvlMQI/edit
+ * Paste this whole file into Extensions > Apps Script > Code.gs of the couple's
+ * Google Sheet, and set SPREADSHEET_ID below to that sheet's ID.
  *
  * Run `setupSheets` once from the editor to create the "RSVP" and "Wishes"
  * tabs with headers. They are also created automatically on first submission.
  */
 
-var SPREADSHEET_ID = '1nlxVIniD-mDCSwkH07540722RFGsQdlHrkPxHzvlMQI';
+var SPREADSHEET_ID = 'PASTE_SPREADSHEET_ID_HERE';
 
 var SHEETS = {
   RSVP: {
     name: 'RSVP',
-    headers: ['Timestamp', 'Full Name', 'Number of Guests', 'Dietary Notes', 'Attendance', 'Invited As'],
-    fields: ['name', 'guests', 'dietary', 'attendance', 'invitedAs'],
-    widths: [170, 200, 140, 320, 120, 200],
+    headers: ['Timestamp', 'Full Name', 'Attendance', 'Adults', 'Children', 'Total Guests', 'Note for the Couple', 'Invited As'],
+    fields: ['name', 'attendance', 'adults', 'children', 'guests', 'note', 'invitedAs'],
+    widths: [170, 200, 140, 80, 80, 110, 360, 200],
   },
   WISHES: {
     name: 'Wishes',
@@ -84,7 +84,7 @@ function doGet(e) {
     return jsonResponse_({ ok: true, wishes: wishes });
   }
 
-  return jsonResponse_({ ok: true, message: 'Nethanya & Janod wedding endpoint is running.' });
+  return jsonResponse_({ ok: true, message: 'Madushan & Madushani wedding endpoint is running.' });
 }
 
 /** Run once from the Apps Script editor to create both tabs with headers. */

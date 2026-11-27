@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Great+Vibes&family=Pinyon+Script&family=Cinzel:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Great+Vibes&family=Pinyon+Script&family=Cinzel:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Noto+Serif+Sinhala:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -12,12 +12,12 @@
   --color-brand-mocha: #3A2B24; /* Cinematic brown */
   --color-brand-sand: #E6DFD3; /* Cinematic warm grey/sand */
 
-  --font-serif: "Cormorant Garamond", serif;
-  --font-display: "Playfair Display", serif; /* Changed to Playfair for a more editorial movie feel */
-  --font-sans: "Montserrat", sans-serif; /* Clean minimal sans */
+  --font-serif: "Cormorant Garamond", "Noto Serif Sinhala", "Noto Serif Tamil", serif;
+  --font-display: "Playfair Display", "Noto Serif Sinhala", "Noto Serif Tamil", serif; /* Changed to Playfair for a more editorial movie feel */
+  --font-sans: "Montserrat", "Noto Serif Sinhala", "Noto Serif Tamil", sans-serif; /* Clean minimal sans */
   --font-playfair: "Playfair Display", serif;
   --font-script: "Pinyon Script", cursive;
-  --font-engraved: "Cinzel", serif;
+  --font-engraved: "Cinzel", "Noto Serif Sinhala", "Noto Serif Tamil", serif;
   --font-bodoni: "Bodoni Moda", serif;
 }
 
@@ -32,6 +32,15 @@ html, body {
   overflow-x: hidden;
   min-height: 100vh;
   width: 100%;
+}
+
+/* Wide letter-spacing splits Sinhala/Tamil syllables apart. */
+html:lang(si) .font-engraved,
+html:lang(ta) .font-engraved,
+html:lang(si) [class*="tracking-"],
+html:lang(ta) [class*="tracking-"] {
+  letter-spacing: 0.02em !important;
+  padding-left: 0 !important;
 }
 
 .glass {
@@ -91,6 +100,23 @@ html, body {
 }
 @media (prefers-reduced-motion: reduce) {
   .gold-leaf-layer { display: none; }
+}
+
+/* Rose petals on the opening screen */
+.petal {
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes petal-fall {
+  0% { transform: translate(0, -5vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate(24px, 50vh) rotate(200deg); }
+  90% { opacity: 0.8; }
+  100% { transform: translate(-12px, 105vh) rotate(400deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petal { display: none; }
 }
 
 @keyframes particle-drift {

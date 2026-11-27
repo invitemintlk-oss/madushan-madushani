@@ -1,13 +1,13 @@
 import { getGuestNameFromPath } from './invite';
 
 // Web App URL from Apps Script (Deploy > Manage deployments).
-export const SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbz8mXynkfjP4EoJXPDT4mtdyt1pKLK6NnC653tCYs2w2Yw_MHTr-8_SvWxopobBnF4L7A/exec';
+// TODO: deploy google-apps-script/code.gs on Madushan & Madushani's own sheet and paste the URL here.
+export const SCRIPT_URL = '';
 
 export const submitToSheet = async (sheet: 'RSVP' | 'Wishes', data: Record<string, string>) => {
   // URL-encoded body is a "simple" request, so it avoids CORS preflight and
   // Apps Script parses it straight into e.parameter.
-  if (!SCRIPT_URL) return;
+  if (!SCRIPT_URL) throw new Error('RSVP sheet is not connected yet (SCRIPT_URL is empty).');
   const payload = new URLSearchParams({
     sheet,
     invitedAs: getGuestNameFromPath() ?? '',

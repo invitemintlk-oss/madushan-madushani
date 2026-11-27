@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Link as LinkIcon, MessageCircle } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { PREFIXES, Prefix, getDisplayName, buildInviteLink, buildInviteMessage } from './lib/invite';
+import { Monogram } from './components/ui';
 
 const label = 'block text-xs font-medium text-[#33241A] mb-2 tracking-wide uppercase';
 const field =
@@ -38,7 +39,7 @@ export function AdminPage() {
       <div className="w-full max-w-lg bg-[#FFFDF9] rounded-xl shadow-[0_30px_60px_-20px_rgba(120,90,40,0.25)] overflow-hidden border border-[#A8833F]/30">
         <div className="px-6 py-8 sm:p-10">
           <div className="text-center mb-8">
-            <img src="/nj-crest.png" alt="" className="w-16 mx-auto mb-4" />
+            <Monogram className="w-16 mx-auto mb-4" />
             <h2 className="text-3xl font-display text-[#33241A] mb-2">Invitation Generator</h2>
             <p className="text-[#8E6E36] font-sans text-xs uppercase tracking-[0.2em]">Generate personalized links & messages</p>
           </div>

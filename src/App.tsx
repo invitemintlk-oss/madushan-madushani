@@ -1,166 +1,120 @@
-import { useState, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Music, VolumeX } from 'lucide-react';
 import { Toaster } from 'sonner';
 
-import { EnvelopeOpening } from './components/EnvelopeOpening';
+import { WEDDING } from './config/wedding';
+import { useLang } from './i18n';
 import { IntroVideo } from './components/IntroVideo';
+import { CoverVideo } from './components/CoverVideo';
 import { Hero } from './components/Hero';
 import { CoupleDetails } from './components/CoupleDetails';
-import { Location } from './components/Location';
 import { Countdown } from './components/Countdown';
+import { OurStory } from './components/OurStory';
+import { DayPlan } from './components/DayPlan';
 import { RSVPForm } from './components/RSVPForm';
-import { WishesSection } from './components/WishesSection';
+import { Location } from './components/Location';
+import { CallCouple } from './components/CallCouple';
 import { FallingGoldLeaf } from './components/FallingGoldLeaf';
+import { Divider, Kicker, LangSwitch, Monogram, reveal } from './components/ui';
 
 export default function App() {
-  const [appState, setAppState] = useState<'envelope' | 'video' | 'invitation'>('envelope');
+  const { t, month } = useLang();
+  const [stage, setStage] = useState<'intro' | 'invitation'>('intro');
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    audioRef.current = new Audio('/paulyudin-wedding-485932.mp3');
-    audioRef.current.loop = true;
-    audioRef.current.volume = 0.3;
-    audioRef.current.preload = 'auto';
-
+    const audio = new Audio('/paulyudin-wedding-485932.mp3');
+    audio.loop = true;
+    audio.volume = 0.3;
+    audio.preload = 'auto';
+    audioRef.current = audio;
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      audio.pause();
+      audioRef.current = null;
     };
   }, []);
 
-  const handleMusicStart = () => {
-    setIsMusicPlaying(true);
-    if (audioRef.current) {
-      audioRef.current.play().catch(console.error);
-    }
-  };
+  const startMusic = useCallback(() => {
+    audioRef.current
+      ?.play()
+      .then(() => setIsMusicPlaying(true))
+      .catch(() => setIsMusicPlaying(false));
+  }, []);
 
   const toggleMusic = () => {
-    if (audioRef.current) {
-      if (isMusicPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play().catch(console.error);
-      }
-      setIsMusicPlaying(!isMusicPlaying);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isMusicPlaying) {
+      audio.pause();
+      setIsMusicPlaying(false);
+    } else {
+      startMusic();
     }
   };
 
-  if (appState === 'envelope') {
-    return (
-      <AnimatePresence mode="wait">
-        <EnvelopeOpening
-          key="envelope"
-          onComplete={() => setAppState('video')}
-          onMusicStart={handleMusicStart}
-        />
-      </AnimatePresence>
-    );
-  }
-
-  if (appState === 'video') {
-    return (
-      <AnimatePresence mode="wait">
-        <IntroVideo 
-          key="video"
-          onComplete={() => setAppState('invitation')} 
-        />
-      </AnimatePresence>
-    );
-  }
-
-  const weddingDate = new Date("2027-01-21T09:05:00");
+  const showInvitation = useCallback(() => {
+    setStage('invitation');
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
-    <div className="font-sans text-stone-800 bg-brand-ivory overflow-hidden selection:bg-brand-beige-deep/20">
-      <Toaster position="top-center" />
-      <FallingGoldLeaf />
-      
-      {/* Premium Floating Music Toggle */}
-      <motion.button
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, duration: 1 }}
-        onClick={toggleMusic}
-        className="fixed top-6 right-6 z-50 w-12 sm:w-14 h-12 sm:h-14 bg-white/70 backdrop-blur-md rounded-full shadow-[0_8px_30px_rgba(26,34,22,0.2)] flex items-center justify-center border border-brand-gold/30 text-brand-mocha hover:scale-105 transition-all duration-300"
-      >
-        {isMusicPlaying ? <Music className="w-5 h-5 sm:w-6 sm:h-6" /> : <VolumeX className="w-5 h-5 sm:w-6 sm:h-6" />}
-      </motion.button>
-
-      <Hero />
-      <CoupleDetails />
-      <Location />
-      <Countdown targetDate={weddingDate} />
-      <RSVPForm />
-      <div>
-        <WishesSection />
-      </div>
-
-      {/* 11. Final scene — closing card */}
-      <footer className="relative min-h-[90svh] flex items-center justify-center overflow-hidden bg-[#FBF7EE] text-[#33241A] py-24">
-        <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1.1 }}
-          whileInView={{ scale: 1 }}
-          transition={{ duration: 10, ease: "easeOut" }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FBF7EE] via-[#FBF7EE]/70 to-[#FBF7EE]/40" />
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(251,247,238,0.75) 100%)' }} />
+    <AnimatePresence mode="wait">
+      {stage === 'intro' ? (
+        <motion.div key="intro" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <IntroVideo onPlay={(withMusic) => withMusic && startMusic()} onComplete={showInvitation} />
         </motion.div>
-
-        {/* Floating gold dust */}
-        <div className="absolute inset-0 pointer-events-none" style={{
-          backgroundImage: 'radial-gradient(1px 1px at 20% 30%, rgba(214, 184, 120, 0.5) 1px, transparent 0), radial-gradient(1.5px 1.5px at 70% 60%, rgba(243, 233, 210, 0.25) 1.5px, transparent 0)',
-          backgroundSize: '100px 100px',
-          animation: 'particle-drift 30s linear infinite'
-        }} />
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 text-center px-6 max-w-2xl flex flex-col items-center"
+      ) : (
+        <motion.main
+          key="invitation"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1 }}
+          className="font-sans text-stone-800 bg-brand-ivory overflow-hidden selection:bg-[#A8833F]/20"
         >
-          {/* Crest, gilded */}
-          <img
-            src="/nj-crest.png"
-            alt="Nethanya and Janod crest"
-            className="w-24 sm:w-28 mb-8"
-          />
+          <Toaster position="top-center" />
+          <FallingGoldLeaf />
 
-          <p className="font-serif italic font-medium text-2xl sm:text-3xl leading-snug text-[#33241A] max-w-md">
-            &ldquo;We look forward to celebrating this beautiful beginning with you.&rdquo;
-          </p>
-
-          <div className="flex items-center justify-center gap-3 w-40 my-8">
-            <span className="h-px flex-1 bg-gradient-to-l from-[#A8833F] to-transparent" />
-            <span className="w-1.5 h-1.5 rotate-45 border border-[#A8833F]" />
-            <span className="h-px flex-1 bg-gradient-to-r from-[#A8833F] to-transparent" />
+          {/* Top bar: language + music */}
+          <div className="fixed top-4 inset-x-4 z-50 flex items-center justify-between pointer-events-none">
+            <LangSwitch className="pointer-events-auto" />
+            <button
+              type="button"
+              onClick={toggleMusic}
+              title={isMusicPlaying ? t.musicOn : t.musicOff}
+              aria-label={isMusicPlaying ? t.musicOn : t.musicOff}
+              className="pointer-events-auto w-11 h-11 bg-white/75 backdrop-blur-md rounded-full shadow-[0_6px_20px_rgba(60,40,15,0.15)] flex items-center justify-center border border-[#A8833F]/30 text-[#5E431A]"
+            >
+              {isMusicPlaying ? <Music className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+            </button>
           </div>
 
-          <p className="font-engraved font-semibold uppercase tracking-[0.42em] pl-[0.42em] text-[10px] sm:text-[11px] text-[#A8833F]">
-            With love
-          </p>
-          <h2 className="font-script text-[3.6rem] sm:text-8xl leading-[1.15] text-[#2A1E12]">
-            Nethanya &amp; Janod
-          </h2>
-          <span className="font-engraved font-semibold tracking-[0.45em] pl-[0.45em] text-[11px] sm:text-xs text-[#8E6E36] mt-2">
-            21 · 01 · 2027
-          </span>
+          <CoverVideo />
+          <Hero />
+          <CoupleDetails />
+          <Countdown />
+          <OurStory />
+          <DayPlan />
+          <RSVPForm />
+          <Location />
+          <CallCouple />
 
-          <div className="mt-20 pt-6 border-t border-[#A8833F]/25 w-full max-w-xs">
-            <p className="text-[#5E431A]/70 text-[9px] sm:text-[10px] font-engraved font-semibold tracking-[0.25em] uppercase text-center leading-relaxed">
-              Want a beautiful wedding website like this? <br className="sm:hidden" />
-              Create yours with <a target="_blank" rel="noreferrer" className="text-[#A8833F] hover:text-[#5E431A] transition-colors underline underline-offset-4 ml-1" href="https://wa.me/94707819074">invitemint</a>
-            </p>
-          </div>
-        </motion.div>
-      </footer>
-    </div>
+          {/* Closing */}
+          <footer className="relative flex items-center justify-center overflow-hidden bg-[#FBF7EE] py-28 px-6">
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, #FFFFFF 0%, #FBF7EE 60%, #F1E8D6 100%)' }} />
+            <motion.div {...reveal()} className="relative z-10 text-center max-w-xl flex flex-col items-center">
+              <Monogram className="w-24 sm:w-28 mb-8" />
+              <h2 className="font-script text-[3.4rem] sm:text-7xl leading-[1.2] text-[#2A1E12]">
+                {WEDDING.groomName} &amp; {WEDDING.brideName}
+              </h2>
+              <Divider className="w-40 my-6" />
+              <p className="font-serif italic text-2xl sm:text-3xl leading-snug text-[#33241A]">{t.closing}</p>
+              <Kicker className="mt-6">03 {month} 2027</Kicker>
+            </motion.div>
+          </footer>
+        </motion.main>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,145 +1,138 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { WEDDING } from '../config/wedding';
+import { useLang } from '../i18n';
+import { Kicker, ease, reveal } from './ui';
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const BG = '/day.webp';
+const MAROON = '#7A1F2B';
 
-interface CountdownProps {
-  targetDate: Date;
+function diff(target: Date) {
+  const ms = Math.max(0, target.getTime() - Date.now());
+  return {
+    days: Math.floor(ms / 86_400_000),
+    hours: Math.floor((ms % 86_400_000) / 3_600_000),
+    minutes: Math.floor((ms % 3_600_000) / 60_000),
+    seconds: Math.floor((ms % 60_000) / 1000),
+    isPast: ms === 0,
+  };
 }
 
-export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isPast: false
-  });
+/** Ivory dial with a thin gold ring that fills as the unit counts down. */
+const Dial: React.FC<{ value: number; max: number; label: string }> = ({ value, max, label }) => {
+  const r = 45;
+  const c = 2 * Math.PI * r;
+  const progress = Math.min(1, value / max);
+
+  return (
+    <div className="relative aspect-square w-full">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
+        <circle cx="50" cy="50" r={r} fill="rgba(255,251,242,0.82)" stroke="rgba(168,131,63,0.28)" strokeWidth="3.5" />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="url(#dial-gold)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          animate={{ strokeDashoffset: c * (1 - progress) }}
+          transition={{ duration: 0.8, ease }}
+        />
+        <defs>
+          <linearGradient id="dial-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#D4B062" />
+            <stop offset="50%" stopColor="#A8833F" />
+            <stop offset="100%" stopColor="#7A5A22" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center shadow-[0_10px_24px_-10px_rgba(120,80,20,0.45)] rounded-full backdrop-blur-[2px]">
+        <div className="relative h-[1.9rem] sm:h-[2.6rem] w-full overflow-hidden">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={value}
+              initial={{ y: '-60%', opacity: 0 }}
+              animate={{ y: '0%', opacity: 1 }}
+              exit={{ y: '60%', opacity: 0 }}
+              transition={{ duration: 0.5, ease }}
+              className="absolute inset-0 flex items-center justify-center font-bodoni text-[1.55rem] sm:text-[2.2rem] leading-none"
+              style={{ color: MAROON }}
+            >
+              {String(value).padStart(2, '0')}
+            </motion.span>
+          </AnimatePresence>
+        </div>
+        <span className="mt-0.5 text-[8.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[#8E6E36] font-semibold">{label}</span>
+      </div>
+    </div>
+  );
+};
+
+export const Countdown: React.FC = () => {
+  const { t, month } = useLang();
+  const [left, setLeft] = useState(() => diff(WEDDING.poruwa));
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const difference = targetDate.getTime() - now;
-
-      if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true });
-        return;
-      }
-
-      setTimeLeft({
-        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-        minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((difference % (1000 * 60)) / 1000),
-        isPast: false
-      });
-    };
-
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
-
+    const timer = setInterval(() => setLeft(diff(WEDDING.poruwa)), 1000);
     return () => clearInterval(timer);
-  }, [targetDate]);
+  }, []);
 
   const units = [
-    { label: 'Days', value: timeLeft.days },
-    { label: 'Hours', value: timeLeft.hours },
-    { label: 'Minutes', value: timeLeft.minutes },
-    { label: 'Seconds', value: timeLeft.seconds },
+    { label: t.days, value: left.days, max: 365 },
+    { label: t.hours, value: left.hours, max: 24 },
+    { label: t.minutes, value: left.minutes, max: 60 },
+    { label: t.seconds, value: left.seconds, max: 60 },
   ];
 
   return (
-    <div className="w-full relative overflow-hidden bg-[#FBF8F1] py-24 sm:py-32 px-5">
-      {/* Linen paper + faint photograph */}
-      <div className="absolute inset-0 pointer-events-none">
-        <img src="/00.jpg" alt="" className="w-full h-full object-cover" style={{ filter: 'sepia(0.35)' }} />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,247,239,0.82)_0%,rgba(243,236,223,0.6)_55%,rgba(236,226,208,0.35)_100%)]" />
-        <div className="absolute inset-0 opacity-40 mix-blend-multiply bg-[url('https://www.transparenttextures.com/patterns/linen.png')]" />
-      </div>
+    <section className="relative w-full overflow-hidden bg-[#F2DDB0] flex justify-center">
+      {/* Wide screens: blurred artwork fills the sides of the portrait panel */}
+      <img src={BG} alt="" aria-hidden className="hidden sm:block absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70" />
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
+      {/* Portrait panel locked to the artwork's ratio so the couple is never cropped */}
+      <div className="relative w-full sm:w-[min(480px,100%)] aspect-[720/1279] sm:shadow-[0_0_80px_rgba(120,80,20,0.25)]">
         <motion.img
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          src={BG}
+          alt={`${WEDDING.groomName} and ${WEDDING.brideName}`}
+          initial={{ scale: 1.08 }}
+          whileInView={{ scale: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.5, ease }}
-          src="/nj-crest.png"
-          alt="Nethanya and Janod crest"
-          className="w-24 sm:w-28 mx-auto"
+          transition={{ duration: 6, ease: 'easeOut' }}
+          className="absolute inset-0 w-full h-full object-cover"
         />
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.4, ease, delay: 0.2 }}
-        >
-          <p className="font-engraved font-semibold uppercase tracking-[0.42em] pl-[0.42em] text-[11px] sm:text-xs text-[#5E431A] mt-6">
-            {timeLeft.isPast ? 'The day has arrived' : 'Counting the days'}
-          </p>
-          <h2 className="font-script text-[3.2rem] sm:text-7xl leading-[1.15] text-[#140D08] mt-1">
-            {timeLeft.isPast ? 'Today is the Day' : 'Until we say I do'}
-          </h2>
-          <div className="flex items-center justify-center gap-3 w-40 mx-auto mt-4 mb-12 sm:mb-14">
-            <span className="h-px flex-1 bg-gradient-to-l from-[#8E6E36] to-transparent" />
-            <span className="w-1.5 h-1.5 rotate-45 border border-[#8E6E36]" />
-            <span className="h-px flex-1 bg-gradient-to-r from-[#8E6E36] to-transparent" />
-          </div>
-        </motion.div>
+        {/* Warm glow behind the dials */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'linear-gradient(to bottom, transparent 56%, rgba(250,236,205,0.7) 70%, rgba(250,238,212,0.8) 100%)' }}
+        />
 
-        {timeLeft.isPast ? (
-          <p className="font-serif italic font-medium text-2xl text-[#33241A]">Our beautiful beginning starts now.</p>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.2, ease, delay: 0.3 }}
-            className="grid grid-cols-4 gap-2.5 sm:gap-6 max-w-[22rem] sm:max-w-2xl mx-auto"
-          >
-            {units.map(({ label, value }) => (
-              <div
-                key={label}
-                className="relative p-[3px] sm:p-1 rounded-t-[999px] border border-[#A8833F]/70 bg-[#FBF7EF] shadow-[0_14px_28px_-12px_rgba(60,40,15,0.35)]"
-              >
-                <div className="rounded-t-[999px] border border-[#A8833F]/35 pt-6 pb-3 sm:pt-10 sm:pb-5 flex flex-col items-center">
-                  <div className="relative h-[2.4rem] sm:h-[4.2rem] overflow-hidden w-full">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={value}
-                        initial={{ y: '-60%', opacity: 0, filter: 'blur(4px)' }}
-                        animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
-                        exit={{ y: '60%', opacity: 0, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.6, ease }}
-                        className="absolute inset-0 font-bodoni text-[2.1rem] sm:text-6xl leading-none text-[#140D08] flex items-center justify-center"
-                      >
-                        {value.toString().padStart(2, '0')}
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
-                  <span className="w-5 sm:w-8 h-px bg-[#8E6E36]/70 my-2 sm:my-3" />
-                  <span className="font-engraved font-semibold uppercase tracking-[0.12em] sm:tracking-[0.25em] text-[7.5px] sm:text-[10px] text-[#5E431A]">
-                    {label}
-                  </span>
-                </div>
-              </div>
-            ))}
+        <div className="absolute inset-x-0 bottom-[5%] px-[6%] text-center">
+          <motion.div {...reveal()} style={{ textShadow: '0 0 12px rgba(255,248,230,0.95), 0 0 2px rgba(255,248,230,0.9)' }}>
+            <Kicker className="!text-[#7A1F2B] text-[11px] sm:text-xs">{left.isPast ? t.countdownToday : t.countdownKicker}</Kicker>
+            <div className="flex items-center justify-center gap-3 w-32 mx-auto mt-3 mb-5">
+              <span className="h-px flex-1 bg-gradient-to-l from-[#A8833F] to-transparent" />
+              <span className="w-1.5 h-1.5 rotate-45 border border-[#A8833F]" />
+              <span className="h-px flex-1 bg-gradient-to-r from-[#A8833F] to-transparent" />
+            </div>
           </motion.div>
-        )}
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.4, delay: 0.6 }}
-          className="font-serif italic font-medium text-lg sm:text-xl text-[#33241A] mt-10 sm:mt-12"
-        >
-          Thursday, the twenty-first of January
-          <span className="block font-engraved not-italic font-semibold tracking-[0.4em] pl-[0.4em] text-[11px] text-[#5E431A] mt-2">
-            Two thousand twenty-seven
-          </span>
-        </motion.p>
+          {!left.isPast && (
+            <motion.div {...reveal(0.15)} className="grid grid-cols-4 gap-[3.5%]">
+              {units.map((u) => (
+                <Dial key={u.label} {...u} />
+              ))}
+            </motion.div>
+          )}
+
+          <motion.p {...reveal(0.3)} className="font-serif italic text-[17px] sm:text-lg mt-4" style={{ color: MAROON }}>
+            03 {month} 2027 · 9:24 AM
+          </motion.p>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };

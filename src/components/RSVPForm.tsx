@@ -1,177 +1,173 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2, Minus, Plus, X } from 'lucide-react';
+import { WEDDING } from '../config/wedding';
 import { submitToSheet } from '../lib/sheets';
 import { getGuestNameFromPath } from '../lib/invite';
+import { useLang } from '../i18n';
+import { Section, SectionTitle, reveal } from './ui';
+
+const NOTE_MAX = 500;
+
+const Stepper: React.FC<{ label: string; value: number; min: number; max: number; onChange: (n: number) => void }> = ({ label, value, min, max, onChange }) => (
+  <div className="flex items-center justify-between rounded-2xl border border-[#A8833F]/35 bg-white/60 px-4 py-3">
+    <span className="text-[15px] text-[#2A1E12]">{label}</span>
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        aria-label={`- ${label}`}
+        disabled={value <= min}
+        onClick={() => onChange(value - 1)}
+        className="w-9 h-9 rounded-full border border-[#A8833F]/60 text-[#7A5C28] flex items-center justify-center disabled:opacity-30 hover:bg-[#A8833F]/10"
+      >
+        <Minus className="w-4 h-4" />
+      </button>
+      <span className="w-6 text-center font-bodoni text-2xl text-[#140D08]">{value}</span>
+      <button
+        type="button"
+        aria-label={`+ ${label}`}
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+        className="w-9 h-9 rounded-full border border-[#A8833F]/60 text-[#7A5C28] flex items-center justify-center disabled:opacity-30 hover:bg-[#A8833F]/10"
+      >
+        <Plus className="w-4 h-4" />
+      </button>
+    </div>
+  </div>
+);
 
 export const RSVPForm: React.FC = () => {
-  // Prefilled with the guest's name from their personal invitation link (/admin).
+  const { t } = useLang();
   const invitedName = getGuestNameFromPath() ?? '';
-  const [formData, setFormData] = useState({
-    fullName: invitedName,
-    guests: '1',
-    dietaryNotes: '',
-  });
+
+  const [name, setName] = useState(invitedName);
+  const [attending, setAttending] = useState<boolean | null>(null);
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [note, setNote] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (attending === null) return;
     setStatus('loading');
-
     try {
       await submitToSheet('RSVP', {
-        name: formData.fullName,
-        guests: formData.guests,
-        dietary: formData.dietaryNotes,
-        attendance: 'Yes',
+        name: name.trim(),
+        attendance: attending ? 'Attending' : 'Unable to attend',
+        adults: attending ? String(adults) : '0',
+        children: attending ? String(children) : '0',
+        guests: attending ? String(adults + children) : '0',
+        note: note.trim(),
       });
-
       setStatus('success');
-      setFormData({ fullName: invitedName, guests: '1', dietaryNotes: '' });
     } catch (error) {
-      console.error('Error sending RSVP: ', error);
+      console.error('Error sending RSVP:', error);
       setStatus('error');
     }
   };
 
-  const label = 'block font-engraved font-semibold uppercase tracking-[0.28em] text-[10px] text-[#5E431A] mb-1 text-center';
-  const field = 'w-full bg-transparent border-b border-[#A8833F]/60 px-4 py-3 focus:outline-none focus:border-[#5E431A] font-serif italic font-medium text-xl text-center text-[#140D08] placeholder:text-[#5E4A39]/50 transition-colors';
+  const choice = (active: boolean) =>
+    `flex-1 flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-[14px] font-semibold transition-colors border ${
+      active ? 'bg-[#A8833F] border-[#A8833F] text-white' : 'border-[#A8833F]/50 text-[#5E431A] hover:bg-[#A8833F]/10'
+    }`;
 
   return (
-    <div className="w-full relative overflow-hidden bg-[#FBF7EE] py-20 sm:py-28 px-4 flex items-center justify-center">
-      {/* Background photograph, washed in candlelit forest green */}
-      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 35%, rgba(255,253,249,0.55) 0%, rgba(255,252,246,0.8) 60%, rgba(251,247,238,0.92) 100%)' }} />
-      <div className="absolute inset-0 opacity-[0.08] mix-blend-overlay pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/linen.png')]" />
+    <Section id="rsvp" className="bg-[#F6EFE1]">
+      <SectionTitle kicker="R · S · V · P" title={t.rsvpKicker} />
+      <motion.p {...reveal(0.1)} className="text-center font-serif italic text-lg text-[#4A3824] -mt-2 mb-10">
+        {t.rsvpLine}
+      </motion.p>
 
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-2xl bg-[#FBF7EF] p-2.5 sm:p-3 shadow-[0_40px_80px_-20px_rgba(120,90,40,0.22)]"
+        {...reveal(0.15)}
+        className="max-w-lg mx-auto rounded-[28px] bg-[#FFFDF8] border border-[#A8833F]/35 shadow-[0_30px_60px_-25px_rgba(60,40,15,0.3)] p-6 sm:p-9"
       >
-        <div className="border border-[#A8833F]/70 p-1.5">
-          <div className="relative border border-[#A8833F]/35 px-6 py-12 sm:px-14 sm:py-16 text-center">
-            {['top-2 left-2 border-t border-l', 'top-2 right-2 border-t border-r', 'bottom-2 left-2 border-b border-l', 'bottom-2 right-2 border-b border-r'].map((pos) => (
-              <span key={pos} className={`absolute ${pos} w-7 h-7 border-[#8E6E36]`} />
-            ))}
+        <AnimatePresence mode="wait">
+          {status === 'success' ? (
+            <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="text-center py-6">
+              <p className="font-script text-5xl text-[#2A1E12]">{attending ? '♡' : '✦'}</p>
+              <p className="font-serif italic text-xl text-[#2A1E12] mt-4">{attending ? t.thanksYes : t.thanksNo}</p>
+              <button
+                type="button"
+                onClick={() => setStatus('idle')}
+                className="mt-8 px-6 py-3 rounded-full border border-[#A8833F]/70 text-[#7A5C28] font-engraved font-semibold text-[10px] uppercase tracking-[0.22em] hover:bg-[#A8833F]/10"
+              >
+                {t.changeReply}
+              </button>
+            </motion.div>
+          ) : (
+            <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onSubmit={handleSubmit} className="space-y-6">
+              <label className="block">
+                <span className="block text-[11px] uppercase tracking-[0.2em] font-semibold text-[#8E6E36] mb-2">{t.yourName}</span>
+                <input
+                  required
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t.namePlaceholder}
+                  className="w-full rounded-2xl border border-[#A8833F]/35 bg-white/60 px-4 py-3 text-[16px] text-[#140D08] focus:outline-none focus:border-[#A8833F]"
+                />
+              </label>
 
-            <p className="font-engraved font-semibold uppercase tracking-[0.45em] pl-[0.45em] text-[11px] text-[#5E431A]">R · S · V · P</p>
-            <h2 className="font-script text-[3rem] sm:text-6xl leading-[1.15] text-[#140D08] mt-1">Kindly Reply</h2>
-            <div className="flex items-center justify-center gap-3 w-40 mx-auto mt-3 mb-6">
-              <span className="h-px flex-1 bg-gradient-to-l from-[#8E6E36] to-transparent" />
-              <span className="w-1.5 h-1.5 rotate-45 border border-[#8E6E36]" />
-              <span className="h-px flex-1 bg-gradient-to-r from-[#8E6E36] to-transparent" />
-            </div>
-            <p className="font-serif italic font-medium text-[17px] sm:text-lg text-[#33241A] mb-10 max-w-md mx-auto leading-relaxed">
-              Your presence would be the greatest gift. Kindly let us know if you will be able to join our celebration.
-            </p>
-
-            <AnimatePresence mode="wait">
-              {status === 'success' ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="py-8"
-                >
-                  <h3 className="font-script text-5xl text-[#140D08] mb-3">With Gratitude</h3>
-                  <p className="font-serif italic font-medium text-lg text-[#33241A] mb-8">
-                    Your response has been warmly received. We cannot wait to celebrate with you.
-                  </p>
-                  <button
-                    onClick={() => setStatus('idle')}
-                    className="px-8 py-3 border border-[#8E6E36] text-[#5E431A] font-engraved font-semibold text-[10px] tracking-[0.3em] uppercase hover:bg-[#8E6E36]/10 transition-colors"
-                  >
-                    Update Response
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onSubmit={handleSubmit}
-                  className="space-y-8 text-left"
-                >
-                  <div>
-                    <label className={label}>Full Name</label>
-                    <input
-                      required
-                      type="text"
-                      placeholder="Mr. & Mrs. Perera"
-                      className={field}
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={label}>Number of Guests</label>
-                    <div className="grid grid-cols-4 gap-2 mt-3">
-                      {['1', '2', '3', '4'].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, guests: n })}
-                          className={`py-2.5 border font-bodoni text-xl transition-colors ${
-                            formData.guests === n
-                              ? 'bg-[#A8833F] border-[#A8833F] text-white'
-                              : 'border-[#A8833F]/60 text-[#140D08] hover:bg-[#A8833F]/10'
-                          }`}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={label}>Dietary Notes (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="Any allergies..."
-                      className={field}
-                      value={formData.dietaryNotes}
-                      onChange={(e) => setFormData({ ...formData, dietaryNotes: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="pt-4 flex justify-center">
-                    <button
-                      disabled={status === 'loading'}
-                      type="submit"
-                      className="bg-[#A8833F] text-white border border-[#A8833F] outline outline-1 outline-offset-[3px] outline-[#A8833F]/50 px-10 py-4 font-engraved font-semibold text-[11px] uppercase tracking-[0.3em] hover:bg-[#8E6E36] transition-colors flex items-center justify-center min-w-[220px]"
-                    >
-                      {status === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Confirm Attendance'}
-                    </button>
-                  </div>
-                  {status === 'error' && (
-                    <p className="text-center font-serif italic text-[#7A2E1F]">Something went wrong. Please try again.</p>
-                  )}
-                </motion.form>
-              )}
-            </AnimatePresence>
-
-            <div className="mt-14 pt-8 border-t border-[#A8833F]/40">
-              <p className="font-engraved font-semibold uppercase tracking-[0.3em] text-[10px] text-[#5E431A] mb-4">RSVP (Regrets Only)</p>
-              <div className="space-y-3">
-                {[
-                  { name: 'Nethanya', phone: '+94 70 328 5282' },
-                  { name: 'Janod', phone: '+94 76 838 4980' },
-                ].map((c) => (
-                  <a key={c.phone} href={`tel:${c.phone.replace(/\s/g, '')}`} className="block group">
-                    <span className="font-serif italic font-medium text-lg text-[#33241A]">{c.name}</span>
-                    <span className="block font-engraved font-semibold tracking-[0.18em] text-[13px] text-[#140D08] group-hover:text-[#8E6E36] transition-colors">{c.phone}</span>
-                  </a>
-                ))}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button type="button" aria-pressed={attending === true} onClick={() => setAttending(true)} className={choice(attending === true)}>
+                  <Check className="w-4 h-4" /> {t.attending}
+                </button>
+                <button type="button" aria-pressed={attending === false} onClick={() => setAttending(false)} className={choice(attending === false)}>
+                  <X className="w-4 h-4" /> {t.notAttending}
+                </button>
               </div>
-            </div>
-          </div>
-        </div>
+
+              <AnimatePresence initial={false}>
+                {attending && (
+                  <motion.div
+                    key="counts"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="space-y-3 overflow-hidden"
+                  >
+                    <Stepper label={t.adults} value={adults} min={1} max={WEDDING.maxGuests - children} onChange={setAdults} />
+                    <Stepper label={t.children} value={children} min={0} max={WEDDING.maxGuests - adults} onChange={setChildren} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <label className="block">
+                <span className="block text-[11px] uppercase tracking-[0.2em] font-semibold text-[#8E6E36] mb-2">{t.note}</span>
+                <textarea
+                  rows={3}
+                  maxLength={NOTE_MAX}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={t.notePlaceholder}
+                  className="w-full rounded-2xl border border-[#A8833F]/35 bg-white/60 px-4 py-3 text-[16px] text-[#140D08] resize-none focus:outline-none focus:border-[#A8833F]"
+                />
+                <span className="block text-right text-xs text-[#8E7A62] mt-1">
+                  {note.length}/{NOTE_MAX}
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={attending === null || status === 'loading'}
+                className="w-full rounded-full bg-[#A8833F] hover:bg-[#8E6E36] disabled:opacity-40 disabled:hover:bg-[#A8833F] text-white py-4 font-engraved font-semibold text-[11px] uppercase tracking-[0.26em] flex items-center justify-center gap-2 transition-colors"
+              >
+                {status === 'loading' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> {t.sending}
+                  </>
+                ) : (
+                  t.send
+                )}
+              </button>
+
+              {status === 'error' && <p className="text-center text-sm text-[#8A2E1F]">{t.rsvpError}</p>}
+            </motion.form>
+          )}
+        </AnimatePresence>
       </motion.div>
-    </div>
+    </Section>
   );
 };

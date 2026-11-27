@@ -1,12 +1,19 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { WEDDING } from '../config/wedding';
+import { getGuestNameFromPath } from '../lib/invite';
+import { useLang } from '../i18n';
+import { Monogram } from './ui';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+const inView = { once: true, amount: 0.4 } as const;
+
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 1.6, ease, delay },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: inView,
+  transition: { duration: 1.4, ease, delay: delay * 0.5 },
 });
 
 // Hot-stamped gold foil
@@ -35,7 +42,8 @@ const Hairline: React.FC<{ delay: number; side: 'left' | 'right'; className?: st
 }) => (
   <motion.span
     initial={{ scaleX: 0 }}
-    animate={{ scaleX: 1 }}
+    whileInView={{ scaleX: 1 }}
+    viewport={inView}
     transition={{ duration: 1.6, ease, delay }}
     className={`h-px flex-1 ${side === 'left' ? 'origin-right bg-gradient-to-l' : 'origin-left bg-gradient-to-r'} from-[#74561F] to-transparent ${className}`}
   />
@@ -53,11 +61,14 @@ const specks = [
 ];
 
 export const Hero: React.FC = () => {
+  const { t, month, weekday } = useLang();
+  const guestName = getGuestNameFromPath();
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 160]);
-  const scale = useTransform(scrollY, [0, 800], [1, 1.06]);
-  const opacity = useTransform(scrollY, [0, 450], [1, 0]);
+  // Parallax relative to this card, since the cover film now sits above it.
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 160]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
 
   return (
     <div
@@ -119,107 +130,106 @@ export const Hero: React.FC = () => {
         {/* Printed content, held inside the frame's inner panel */}
         <motion.div
           style={{ opacity }}
-          className="absolute inset-x-[12%] top-[9%] bottom-[15%] flex flex-col items-center justify-center text-center"
+          className="absolute inset-x-[13%] top-[9%] bottom-[14%] flex flex-col items-center justify-center text-center"
         >
-          {/* Crest */}
-          <motion.img
-            {...fadeUp(0.5)}
-            src="/nj-crest.png"
-            alt="Nethanya and Janod crest"
-            className="w-[min(26vw,13svh)] max-w-[7.5rem] sm:w-28 h-auto object-contain"
-          />
+          <motion.div {...fadeUp(0.4)}>
+            <Monogram className="w-[min(22vw,11svh)] max-w-[6.5rem] sm:w-24" color="#8E6E36" />
+          </motion.div>
 
           <motion.p
-            {...fadeUp(0.9)}
+            {...fadeUp(0.8)}
             style={letterpress}
-            className={`font-engraved font-semibold uppercase tracking-[0.28em] text-[9.5px] sm:text-[11px] ${GOLD} mt-[2.4vh] sm:mt-5`}
+            className={`font-engraved font-semibold uppercase tracking-[0.26em] text-[9.5px] sm:text-[11px] ${GOLD} mt-[2.2vh] sm:mt-5`}
           >
-            Together with their parents
+            {t.together}
           </motion.p>
 
-          <motion.p
-            {...fadeUp(1.1)}
-            style={letterpress}
-            className={`font-serif italic font-medium text-[16px] sm:text-[18px] ${SEPIA} leading-snug mt-[1vh] max-w-[16rem]`}
-          >
-            request the honour of your presence
-            <br />
-            at the marriage of
-          </motion.p>
+          {guestName && (
+            <motion.p {...fadeUp(1)} style={letterpress} className={`font-serif italic font-medium text-[17px] sm:text-[19px] ${SEPIA} mt-[1vh]`}>
+              {t.dear} {guestName}
+            </motion.p>
+          )}
 
           {/* Names */}
-          <div className="mt-[1.6vh] sm:mt-3 flex flex-col items-center w-full">
+          <div className="mt-[1.4vh] sm:mt-3 flex flex-col items-center w-full">
             <motion.h1
               initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 2, ease, delay: 1.4 }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={inView}
+              transition={{ duration: 2, ease, delay: 0.6 }}
               style={letterpress}
-              className={`font-script ${INK} text-[min(15vw,7.6svh)] sm:text-[4.2rem] leading-[1.15] -mb-[1vh]`}
+              className={`font-script ${INK} text-[min(14vw,7svh)] sm:text-[4rem] leading-[1.15] -mb-[1vh]`}
             >
-              Nethanya
+              {WEDDING.groomName}
             </motion.h1>
 
             <div className="flex items-center justify-center gap-3 w-[62%] my-[0.4vh]">
-              <Hairline delay={1.9} side="left" />
+              <Hairline delay={0.9} side="left" />
               <motion.span
                 initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1, backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
+                whileInView={{ opacity: 1, scale: 1, backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
+                viewport={inView}
                 transition={{
-                  opacity: { duration: 1.4, delay: 1.9 },
-                  scale: { duration: 1.4, ease, delay: 1.9 },
+                  opacity: { duration: 1.4, delay: 0.9 },
+                  scale: { duration: 1.4, ease, delay: 0.9 },
                   backgroundPosition: { duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2 },
                 }}
                 style={foil}
-                className="font-engraved font-semibold tracking-[0.3em] pl-[0.3em] text-[11px] sm:text-xs"
+                className="font-script text-3xl leading-none px-1"
               >
-                AND
+                &amp;
               </motion.span>
-              <Hairline delay={1.9} side="right" />
+              <Hairline delay={0.9} side="right" />
             </div>
 
             <motion.h1
               initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 2, ease, delay: 1.7 }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={inView}
+              transition={{ duration: 2, ease, delay: 0.8 }}
               style={letterpress}
-              className={`font-script ${INK} text-[min(15vw,7.6svh)] sm:text-[4.2rem] leading-[1.15]`}
+              className={`font-script ${INK} text-[min(14vw,7svh)] sm:text-[4rem] leading-[1.15]`}
             >
-              Janod
+              {WEDDING.brideName}
             </motion.h1>
           </div>
 
           {/* Date plate */}
           <motion.div
-            {...fadeUp(2.3)}
+            {...fadeUp(2.2)}
             style={letterpress}
-            className="mt-[2.2vh] sm:mt-4 grid grid-cols-[1fr_auto_1fr] items-center w-full max-w-[17rem]"
+            className="mt-[2vh] sm:mt-4 grid grid-cols-[1fr_auto_1fr] items-center w-full max-w-[17rem]"
           >
-            <span className={`font-engraved font-semibold uppercase tracking-[0.2em] text-[10px] sm:text-[11px] ${SEPIA} border-y border-[#8E6E36]/70 py-1.5`}>
-              Thursday
+            <span className={`font-engraved font-semibold uppercase tracking-[0.14em] text-[10px] sm:text-[11px] ${SEPIA} border-y border-[#8E6E36]/70 py-1.5`}>
+              {weekday}
             </span>
-            <span className={`font-bodoni ${INK} text-[min(2.6rem,6svh)] sm:text-5xl leading-none px-4`}>21</span>
-            <span className={`font-engraved font-semibold uppercase tracking-[0.2em] text-[10px] sm:text-[11px] ${SEPIA} border-y border-[#8E6E36]/70 py-1.5`}>
-              January
+            <span className={`font-bodoni ${INK} text-[min(2.6rem,6svh)] sm:text-5xl leading-none px-4`}>03</span>
+            <span className={`font-engraved font-semibold uppercase tracking-[0.14em] text-[10px] sm:text-[11px] ${SEPIA} border-y border-[#8E6E36]/70 py-1.5`}>
+              {month}
             </span>
           </motion.div>
           <motion.p
-            {...fadeUp(2.4)}
+            {...fadeUp(2.3)}
             style={foil}
             className="font-engraved font-semibold tracking-[0.55em] pl-[0.55em] text-[12px] sm:text-[13px] mt-[1vh]"
           >
             2027
           </motion.p>
 
-          {/* Ceremony */}
-          <motion.div {...fadeUp(2.7)} style={letterpress} className="mt-[2vh] sm:mt-4 flex flex-col items-center">
-            <p className={`font-serif italic font-medium text-[15px] sm:text-[17px] ${SEPIA}`}>
-              Poruwa ceremony at 9.05 in the morning
-            </p>
-            <p className={`font-engraved font-semibold uppercase tracking-[0.18em] text-[12px] sm:text-[14px] ${INK} mt-[0.8vh]`}>
-              Jubilee Ballroom, Galle Face Hotel
-            </p>
-            <p className={`font-serif italic font-semibold text-[14px] sm:text-[15px] ${GOLD}`}>Colombo, Sri Lanka</p>
-          </motion.div>
+          <motion.p
+            {...fadeUp(2.6)}
+            style={letterpress}
+            className={`font-serif italic font-medium text-[15px] sm:text-[17px] leading-snug ${SEPIA} mt-[2vh] sm:mt-4 max-w-[17rem]`}
+          >
+            {t.inviteLine}
+          </motion.p>
+          <motion.p
+            {...fadeUp(2.8)}
+            style={letterpress}
+            className={`font-engraved font-semibold uppercase tracking-[0.16em] text-[10px] sm:text-[12px] ${INK} mt-[1.2vh]`}
+          >
+            {WEDDING.venue.name} · {WEDDING.venue.town}
+          </motion.p>
         </motion.div>
 
         {/* Scroll cue inside the lower medallion */}
