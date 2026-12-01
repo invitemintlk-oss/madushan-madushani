@@ -1,7 +1,7 @@
-1. Open the sheet: https://docs.google.com/spreadsheets/d/1nlxVIniD-mDCSwkH07540722RFGsQdlHrkPxHzvlMQI/edit
+1. Open the sheet: https://docs.google.com/spreadsheets/d/1RaNXlhbSbWMMpeihf68edq1HuL7HeOL2Invj1ro4vR8/edit
 2. Open Extensions > Apps Script.
 3. Replace the contents of Code.gs with google-apps-script/code.gs (code.ts in the project root is the same file).
-4. Select `setupSheets` in the toolbar and click Run (authorize when asked). This creates the RSVP and Wishes tabs with headers.
+4. Select `setupSheet` in the toolbar and click Run (authorize when asked). This creates the RSVP tab with headers.
 5. Click Deploy > New deployment > type: Web app.
 6. Execute as: Me. Who has access: Anyone.
 7. Deploy and copy the Web App URL (ends in /exec).
@@ -9,9 +9,8 @@
 
 9. Restart the Vite dev server / redeploy the site.
 
-Sheets created:
-- RSVP: Timestamp | Full Name | Number of Guests | Dietary Notes | Attendance | Invited As
-- Wishes: Timestamp | Guest Name | Message | Invited As
+Sheet created:
+- RSVP: Timestamp | Full Name | Attendance | Adults | Children | Total Guests | Note for the Couple | Invited As | Seats Reserved | Invited By
 
 "Invited As" is the personalised name from the invitation link (e.g. "Mr. & Mrs. Perera"); it is empty when the plain site link is used.
 

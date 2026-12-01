@@ -25,7 +25,7 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const audio = new Audio('/paulyudin-wedding-485932.mp3');
+    const audio = new Audio(encodeURI('/The Perfect Wedding Song I Found My Forever in You.mp3'));
     audio.loop = true;
     audio.volume = 0.3;
     audio.preload = 'auto';

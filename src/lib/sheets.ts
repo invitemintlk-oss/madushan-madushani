@@ -1,8 +1,8 @@
 import { getGuestNameFromPath, getSeatsFromUrl, getSenderFromUrl } from './invite';
 
 // Web App URL from Apps Script (Deploy > Manage deployments).
-// TODO: deploy google-apps-script/code.gs on Madushan & Madushani's own sheet and paste the URL here.
-export const SCRIPT_URL = '';
+// RSVP sheet: https://docs.google.com/spreadsheets/d/1RaNXlhbSbWMMpeihf68edq1HuL7HeOL2Invj1ro4vR8/edit
+export const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwelHesLSuiIDME4N36r5-37Jxx_Kiv8xoG7UihJoJUMQj2iL1CxOf9ZPc-_FlMrMBp/exec';
 
 export const submitToSheet = async (sheet: 'RSVP' | 'Wishes', data: Record<string, string>) => {
   // URL-encoded body is a "simple" request, so it avoids CORS preflight and
