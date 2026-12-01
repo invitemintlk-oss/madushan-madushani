@@ -111,6 +111,17 @@ export default function App() {
               <Divider className="w-40 my-6" />
               <p className="font-serif italic text-2xl sm:text-3xl leading-snug text-[#33241A]">{t.closing}</p>
               <Kicker className="mt-6">03 {month} 2027</Kicker>
+              <p className="text-[#8E6E36] text-xs mt-12 font-sans tracking-wider">
+                Want a beautiful wedding website like this? Create yours with{' '}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-[#5E431A] hover:text-[#A8833F] underline decoration-[#A8833F]/60 underline-offset-4 transition-colors"
+                  href="https://wa.me/94707819074"
+                >
+                  invitemint
+                </a>
+              </p>
             </motion.div>
           </footer>
         </motion.main>

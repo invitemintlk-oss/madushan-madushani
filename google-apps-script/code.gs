@@ -13,8 +13,8 @@ var SPREADSHEET_ID = 'PASTE_SPREADSHEET_ID_HERE';
 var SHEETS = {
   RSVP: {
     name: 'RSVP',
-    headers: ['Timestamp', 'Full Name', 'Attendance', 'Adults', 'Children', 'Total Guests', 'Note for the Couple', 'Invited As'],
-    fields: ['name', 'attendance', 'adults', 'children', 'guests', 'note', 'invitedAs'],
+    headers: ['Timestamp', 'Full Name', 'Attendance', 'Adults', 'Children', 'Total Guests', 'Note for the Couple', 'Invited As', 'Seats Reserved', 'Invited By'],
+    fields: ['name', 'attendance', 'adults', 'children', 'guests', 'note', 'invitedAs', 'seatsReserved', 'invitedBy'],
     widths: [170, 200, 140, 80, 80, 110, 360, 200],
   },
   WISHES: {

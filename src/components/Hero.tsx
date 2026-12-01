@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { WEDDING } from '../config/wedding';
-import { getGuestNameFromPath } from '../lib/invite';
+import { getGuestNameFromPath, getSeatsFromUrl, getSenderFromUrl } from '../lib/invite';
 import { useLang } from '../i18n';
 import { Monogram } from './ui';
 
@@ -63,6 +63,8 @@ const specks = [
 export const Hero: React.FC = () => {
   const { t, month, weekday } = useLang();
   const guestName = getGuestNameFromPath();
+  const seats = getSeatsFromUrl();
+  const sender = getSenderFromUrl();
   const containerRef = useRef<HTMLDivElement>(null);
   // Parallax relative to this card, since the cover film now sits above it.
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end start'] });
@@ -136,19 +138,20 @@ export const Hero: React.FC = () => {
             <Monogram className="w-[min(22vw,11svh)] max-w-[6.5rem] sm:w-24" color="#8E6E36" />
           </motion.div>
 
+          {guestName && (
+            <motion.p {...fadeUp(0.8)} style={letterpress} className={`font-display text-[17px] sm:text-[20px] leading-snug ${SEPIA} mt-[2vh] sm:mt-5`}>
+              <span className="italic">{t.dear}</span> <span className={`font-semibold ${INK}`}>{guestName}</span>
+              {t.dearComma}
+            </motion.p>
+          )}
+
           <motion.p
-            {...fadeUp(0.8)}
+            {...fadeUp(1)}
             style={letterpress}
-            className={`font-engraved font-semibold uppercase tracking-[0.26em] text-[9.5px] sm:text-[11px] ${GOLD} mt-[2.2vh] sm:mt-5`}
+            className={`font-engraved font-semibold uppercase tracking-[0.26em] text-[9.5px] sm:text-[11px] ${GOLD} ${guestName ? 'mt-[1.2vh]' : 'mt-[2.2vh] sm:mt-5'}`}
           >
             {t.together}
           </motion.p>
-
-          {guestName && (
-            <motion.p {...fadeUp(1)} style={letterpress} className={`font-serif italic font-medium text-[17px] sm:text-[19px] ${SEPIA} mt-[1vh]`}>
-              {t.dear} {guestName}
-            </motion.p>
-          )}
 
           {/* Names */}
           <div className="mt-[1.4vh] sm:mt-3 flex flex-col items-center w-full">
@@ -194,6 +197,15 @@ export const Hero: React.FC = () => {
             </motion.h1>
           </div>
 
+          <motion.p
+            {...fadeUp(2)}
+            style={letterpress}
+            className={`font-serif italic font-medium text-[15px] sm:text-[17px] leading-snug ${SEPIA} mt-[1.2vh] sm:mt-3 max-w-[17rem]`}
+          >
+            {t.inviteLine}
+          </motion.p>
+
+
           {/* Date plate */}
           <motion.div
             {...fadeUp(2.2)}
@@ -216,20 +228,32 @@ export const Hero: React.FC = () => {
             2027
           </motion.p>
 
-          <motion.p
-            {...fadeUp(2.6)}
-            style={letterpress}
-            className={`font-serif italic font-medium text-[15px] sm:text-[17px] leading-snug ${SEPIA} mt-[2vh] sm:mt-4 max-w-[17rem]`}
-          >
-            {t.inviteLine}
-          </motion.p>
-          <motion.p
+          <motion.div
             {...fadeUp(2.8)}
             style={letterpress}
-            className={`font-engraved font-semibold uppercase tracking-[0.16em] text-[10px] sm:text-[12px] ${INK} mt-[1.2vh]`}
+            className={`font-engraved uppercase tracking-[0.16em] ${INK} mt-[1.6vh] sm:mt-4 flex flex-col items-center gap-[0.3vh]`}
           >
-            {WEDDING.venue.name} · {WEDDING.venue.town}
-          </motion.p>
+            {t.venueAt && <span className={`font-serif italic normal-case tracking-normal text-[13px] sm:text-[15px] ${SEPIA}`}>{t.venueAt}</span>}
+            <span className="font-extrabold text-[13px] sm:text-[15px] tracking-[0.2em] text-[#140D08]">
+              {WEDDING.venue.name}
+            </span>
+            <span className={`font-semibold text-[9.5px] sm:text-[11px] ${SEPIA}`}>{WEDDING.venue.town}</span>
+          </motion.div>
+
+          {seats && (
+            <motion.p
+              {...fadeUp(3)}
+              className={`mt-[1.6vh] px-3 py-1 rounded-full border border-[#8E6E36]/60 bg-[#FFFBF2]/70 font-engraved font-bold uppercase tracking-[0.14em] text-[9px] sm:text-[10px] ${INK}`}
+            >
+              {t.seatsReserved(seats)}
+            </motion.p>
+          )}
+
+          {sender && (
+            <motion.p {...fadeUp(3)} style={letterpress} className={`mt-[1.4vh] font-serif italic text-[13px] sm:text-[15px] ${SEPIA}`}>
+              {t.invitedBy} <span className={`not-italic font-semibold ${INK}`}>{sender}</span>
+            </motion.p>
+          )}
         </motion.div>
 
         {/* Scroll cue inside the lower medallion */}

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 
-// Slow-falling gilded olive leaves and gold-leaf flakes across the invitation.
+// Slow-falling tiny blossoms (with a few gold-leaf flakes) across the invitation.
 // Pure CSS animation (see index.css: gold-fall / gold-sway / gold-tumble) so it stays smooth on phones.
 
 type Piece = {
@@ -15,7 +15,7 @@ type Piece = {
   variant: number;
 };
 
-const COUNT = 16;
+const COUNT = 22;
 
 // Deterministic pseudo-random so the layout doesn't jump between renders
 const rand = (seed: number) => {
@@ -29,19 +29,31 @@ const flakeShapes = [
   'M3,2 L14,3 L12,10 L16,15 L4,13 L1,8 Z',
 ];
 
-const Leaf: React.FC<{ id: string }> = ({ id }) => (
-  <svg viewBox="0 0 24 40" className="w-full h-full" aria-hidden>
-    <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#E8CF8E" />
-        <stop offset="45%" stopColor="#B08A45" />
-        <stop offset="100%" stopColor="#664A1C" />
-      </linearGradient>
-    </defs>
-    <path d="M12 1 C21 10 21 28 12 39 C3 28 3 10 12 1 Z" fill={`url(#${id})`} />
-    <path d="M12 4 L12 37" stroke="#6B4E1E" strokeWidth="0.8" strokeOpacity="0.55" fill="none" />
-  </svg>
-);
+// Tiny five-petal blossoms: ivory, blush and soft gold
+const blossomTints = [
+  { light: '#FFFFFF', dark: '#F1E4CF', heart: '#C9A24E' },
+  { light: '#FFF4F1', dark: '#EBC9C0', heart: '#B8873A' },
+  { light: '#FFF6DE', dark: '#E3C98E', heart: '#9C7530' },
+];
+
+const Blossom: React.FC<{ id: string; tint: number }> = ({ id, tint }) => {
+  const c = blossomTints[tint % blossomTints.length];
+  return (
+    <svg viewBox="0 0 24 24" className="w-full h-full" aria-hidden>
+      <defs>
+        <radialGradient id={id} cx="50%" cy="50%" r="60%">
+          <stop offset="20%" stopColor={c.light} />
+          <stop offset="100%" stopColor={c.dark} />
+        </radialGradient>
+      </defs>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx="12" cy="6.6" rx="4.1" ry="5.4" fill={`url(#${id})`} transform={`rotate(${a} 12 12)`} />
+      ))}
+      <circle cx="12" cy="12" r="2.4" fill={c.heart} />
+      <circle cx="12" cy="12" r="1" fill="#FFF3D1" opacity="0.9" />
+    </svg>
+  );
+};
 
 const Flake: React.FC<{ id: string; d: string }> = ({ id, d }) => (
   <svg viewBox="0 0 18 16" className="w-full h-full" aria-hidden>
@@ -60,11 +72,11 @@ export const FallingGoldLeaf: React.FC = () => {
   const pieces = useMemo<Piece[]>(
     () =>
       Array.from({ length: COUNT }, (_, i) => {
-        const kind = i % 3 === 0 ? 'flake' : 'leaf';
+        const kind = i % 4 === 0 ? 'flake' : 'leaf';
         return {
           kind,
           left: rand(i + 1) * 100,
-          size: kind === 'leaf' ? 13 + rand(i + 11) * 9 : 9 + rand(i + 21) * 6,
+          size: kind === 'leaf' ? 10 + rand(i + 11) * 8 : 6 + rand(i + 21) * 4,
           fall: 16 + rand(i + 31) * 14,
           sway: 3.5 + rand(i + 41) * 3,
           delay: -rand(i + 51) * 30,
@@ -91,13 +103,13 @@ export const FallingGoldLeaf: React.FC = () => {
             <div
               style={{
                 width: p.size,
-                height: p.kind === 'leaf' ? p.size * 1.7 : p.size,
+                height: p.size,
                 opacity: p.opacity,
                 animation: `gold-tumble ${p.tumble}s ease-in-out ${p.delay}s infinite`,
-                filter: 'drop-shadow(0 2px 3px rgba(60,40,15,0.25))',
+                filter: 'drop-shadow(0 1.5px 2px rgba(60,40,15,0.22))',
               }}
             >
-              {p.kind === 'leaf' ? <Leaf id={`gl-${i}`} /> : <Flake id={`gf-${i}`} d={flakeShapes[p.variant]} />}
+              {p.kind === 'leaf' ? <Blossom id={`gl-${i}`} tint={i} /> : <Flake id={`gf-${i}`} d={flakeShapes[p.variant]} />}
             </div>
           </div>
         </div>

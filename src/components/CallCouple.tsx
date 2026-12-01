@@ -11,16 +11,17 @@ export const CallCouple: React.FC = () => {
   return (
     <Section className="bg-[#F6EFE1]">
       <SectionTitle kicker={t.callKicker} title={t.callLine} />
-      <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto">
+      <div className="grid gap-4 max-w-sm mx-auto">
         {WEDDING.contacts.map((c, i) => (
           <motion.div
             key={c.phone}
             {...reveal(0.1 * i)}
             className="rounded-[24px] bg-[#FFFDF8] border border-[#A8833F]/35 p-6 text-center shadow-[0_20px_40px_-25px_rgba(60,40,15,0.35)]"
           >
-            <p className="text-[10px] uppercase tracking-[0.25em] font-semibold text-[#A8833F]">{c.who === 'groom' ? t.groom : t.bride}</p>
-            <p className="font-script text-4xl text-[#2A1E12] leading-tight mt-1">{c.name}</p>
-            <p className="text-sm tracking-[0.12em] text-[#6B5640] mt-1">{c.display}</p>
+            <p className="font-script text-4xl text-[#2A1E12] leading-tight">
+              {WEDDING.groomName} &amp; {WEDDING.brideName}
+            </p>
+            <p className="font-bodoni text-2xl tracking-[0.12em] text-[#2A1E12] mt-2">{c.display}</p>
             <div className="mt-5 flex justify-center gap-2">
               <a
                 href={`tel:${c.phone}`}

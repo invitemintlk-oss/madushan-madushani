@@ -18,6 +18,7 @@ export const WEDDING = {
   venue: {
     name: 'Nethmi Hotel',
     hall: 'Green Garden Hall',
+    query: VENUE_QUERY,
     town: 'Divulapitiya',
     // Drop a photo of the hotel at public/venue.jpg and it appears in "Getting there".
     photo: '/venue.jpg',
@@ -27,8 +28,8 @@ export const WEDDING = {
   },
 
   contacts: [
-    { who: 'groom', name: 'Madushan', phone: '+94778132136', display: '077 813 2136' },
-    { who: 'bride', name: 'Madushani', phone: '+94766913113', display: '076 691 3113' },
+    // One number for both phone calls and WhatsApp.
+    { phone: '+94774179776', display: '077 417 9776' },
   ],
 
   maxGuests: 10,

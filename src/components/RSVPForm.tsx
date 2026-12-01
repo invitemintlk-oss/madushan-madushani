@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Check, Loader2, Minus, Plus, X } from 'lucide-react';
 import { WEDDING } from '../config/wedding';
 import { submitToSheet } from '../lib/sheets';
-import { getGuestNameFromPath } from '../lib/invite';
+import { getGuestNameFromPath, getSeatsFromUrl } from '../lib/invite';
 import { useLang } from '../i18n';
 import { Section, SectionTitle, reveal } from './ui';
 
@@ -39,6 +39,8 @@ const Stepper: React.FC<{ label: string; value: number; min: number; max: number
 export const RSVPForm: React.FC = () => {
   const { t } = useLang();
   const invitedName = getGuestNameFromPath() ?? '';
+  const seats = getSeatsFromUrl();
+  const maxGuests = seats ?? WEDDING.maxGuests;
 
   const [name, setName] = useState(invitedName);
   const [attending, setAttending] = useState<boolean | null>(null);
@@ -128,8 +130,13 @@ export const RSVPForm: React.FC = () => {
                     exit={{ height: 0, opacity: 0 }}
                     className="space-y-3 overflow-hidden"
                   >
-                    <Stepper label={t.adults} value={adults} min={1} max={WEDDING.maxGuests - children} onChange={setAdults} />
-                    <Stepper label={t.children} value={children} min={0} max={WEDDING.maxGuests - adults} onChange={setChildren} />
+                    {seats && (
+                      <p className="text-center text-[14px] font-semibold text-[#5E431A] rounded-2xl bg-[#A8833F]/10 border border-[#A8833F]/30 px-4 py-2.5">
+                        {t.seatsLimit(seats)}
+                      </p>
+                    )}
+                    <Stepper label={t.adults} value={adults} min={1} max={maxGuests - children} onChange={setAdults} />
+                    <Stepper label={t.children} value={children} min={0} max={maxGuests - adults} onChange={setChildren} />
                   </motion.div>
                 )}
               </AnimatePresence>

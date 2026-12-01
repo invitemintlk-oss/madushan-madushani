@@ -12,15 +12,29 @@ const sectionTitle = 'text-xs text-[#A8833F] mb-3 uppercase tracking-widest font
 export function AdminPage() {
   const [prefix, setPrefix] = useState<Prefix>('Mr.');
   const [guestName, setGuestName] = useState('');
-  const [generatedData, setGeneratedData] = useState<{ link: string; message: string; displayName: string } | null>(null);
+  const [seats, setSeats] = useState(2);
+  const [sender, setSender] = useState(() => {
+    try {
+      return localStorage.getItem('invite-sender') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [generatedData, setGeneratedData] = useState<{ link: string; message: string; displayName: string; summary: string } | null>(null);
 
   const handleGenerate = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!guestName.trim()) return;
 
     const displayName = getDisplayName(prefix, guestName);
-    const link = buildInviteLink(displayName);
-    setGeneratedData({ link, message: buildInviteMessage(displayName, link), displayName });
+    const opts = { seats, from: sender };
+    const link = buildInviteLink(displayName, opts);
+    setGeneratedData({ link, message: buildInviteMessage(displayName, link, opts), displayName, summary: `${seats} ${seats === 1 ? 'seat' : 'seats'} reserved${sender.trim() ? ` · Invited by ${sender.trim()}` : ''}` });
+    try {
+      localStorage.setItem('invite-sender', sender.trim());
+    } catch {
+      /* storage unavailable */
+    }
   };
 
   const copy = async (text: string, successMessage: string) => {
@@ -74,6 +88,34 @@ export function AdminPage() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-1">
+                <label htmlFor="seats" className={label}>
+                  Seats
+                </label>
+                <select id="seats" value={seats} onChange={(e) => setSeats(Number(e.target.value))} className={field}>
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="sender" className={label}>
+                  Invited by (optional)
+                </label>
+                <input
+                  type="text"
+                  id="sender"
+                  value={sender}
+                  onChange={(e) => setSender(e.target.value)}
+                  placeholder="e.g. Mr & Mrs Edirisinghe"
+                  className={field}
+                />
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={!guestName.trim()}
@@ -110,6 +152,7 @@ export function AdminPage() {
               <div className="p-5 bg-white border border-[#A8833F]/30 rounded-md shadow-sm">
                 <p className={sectionTitle}>Greeting</p>
                 <p className="text-[#33241A] font-serif text-lg italic">Dear {generatedData.displayName} ❤️</p>
+                <p className="text-sm text-[#8E6E36] mt-1">{generatedData.summary}</p>
               </div>
 
               <div className="p-5 bg-white border border-[#A8833F]/30 rounded-md shadow-sm">

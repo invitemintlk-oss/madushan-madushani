@@ -3,8 +3,13 @@ import { WEDDING, coupleNames } from '../config/wedding';
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 const title = `${coupleNames} · Wedding`;
-const location = `${WEDDING.venue.name} (${WEDDING.venue.hall}), ${WEDDING.venue.town}`;
-const details = `Poruwa ceremony at 9:24 AM. ${WEDDING.venue.mapUrl}`;
+// Keep the location to a plain, searchable address so Google/Apple Calendar
+// pin the right place (extra text like the hall name made Google match a different hotel).
+const location = WEDDING.venue.query;
+const details = `Poruwa ceremony at 9:24 AM
+${WEDDING.venue.name} · ${WEDDING.venue.hall}, ${WEDDING.venue.town}
+
+Map: ${WEDDING.venue.mapUrl}`;
 
 export const googleCalendarUrl = () =>
   `https://calendar.google.com/calendar/render?${new URLSearchParams({

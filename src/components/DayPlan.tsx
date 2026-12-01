@@ -6,6 +6,8 @@ import { downloadIcs, googleCalendarUrl } from '../lib/calendar';
 import { useLang } from '../i18n';
 import { GoldButton, Section, SectionTitle, reveal } from './ui';
 
+const closeMenu = (e: React.MouseEvent<HTMLElement>) => e.currentTarget.closest('details')?.removeAttribute('open');
+
 export const DayPlan: React.FC = () => {
   const { t, month, monthShort } = useLang();
 
@@ -70,21 +72,25 @@ export const DayPlan: React.FC = () => {
                 <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
                 {t.findVenue}
               </GoldButton>
-              <details className="group relative">
+              <details className="group relative w-full sm:w-auto">
                 <summary className="list-none cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#A8833F]/70 text-[#7A5C28] font-engraved font-semibold text-[10px] uppercase tracking-[0.22em] hover:bg-[#A8833F]/10 [&::-webkit-details-marker]:hidden">
                   <CalendarPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
                   {t.addCalendar}
                 </summary>
-                <div className="absolute z-10 left-0 mt-2 w-52 rounded-2xl bg-white border border-[#A8833F]/30 shadow-lg p-1.5">
+                <div className="mt-2 w-56 max-w-full rounded-2xl bg-white border border-[#A8833F]/30 shadow-lg p-1.5">
                   <a
                     href={googleCalendarUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={closeMenu}
                     className="block px-4 py-2.5 rounded-xl text-sm text-[#2A1E12] hover:bg-[#F6EEDD]"
                   >
                     {t.googleCal}
                   </a>
-                  <button type="button" onClick={downloadIcs} className="w-full text-left px-4 py-2.5 rounded-xl text-sm text-[#2A1E12] hover:bg-[#F6EEDD]">
+                  <button type="button" onClick={(e) => {
+                      downloadIcs();
+                      closeMenu(e);
+                    }} className="w-full text-left px-4 py-2.5 rounded-xl text-sm text-[#2A1E12] hover:bg-[#F6EEDD]">
                     {t.appleCal}
                   </button>
                 </div>

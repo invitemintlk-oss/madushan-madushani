@@ -150,9 +150,9 @@ export const IntroVideo: React.FC<Props> = ({ onPlay, onComplete }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1.4, delay: 1.2 }}
-                className="font-script text-[1.9rem] sm:text-4xl leading-tight text-[#2A1E12] mt-3"
+                className="font-display text-[1.35rem] sm:text-[1.7rem] leading-snug text-[#2A1E12] mt-3"
               >
-                {t.dear} {guestName}
+                <span className="italic font-normal">{t.dear}</span> <span className="font-semibold">{guestName}</span>
               </motion.p>
             )}
 

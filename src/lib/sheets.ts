@@ -1,4 +1,4 @@
-import { getGuestNameFromPath } from './invite';
+import { getGuestNameFromPath, getSeatsFromUrl, getSenderFromUrl } from './invite';
 
 // Web App URL from Apps Script (Deploy > Manage deployments).
 // TODO: deploy google-apps-script/code.gs on Madushan & Madushani's own sheet and paste the URL here.
@@ -11,6 +11,8 @@ export const submitToSheet = async (sheet: 'RSVP' | 'Wishes', data: Record<strin
   const payload = new URLSearchParams({
     sheet,
     invitedAs: getGuestNameFromPath() ?? '',
+    seatsReserved: String(getSeatsFromUrl() ?? ''),
+    invitedBy: getSenderFromUrl() ?? '',
     ...data,
   });
 

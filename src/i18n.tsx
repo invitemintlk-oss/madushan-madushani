@@ -9,6 +9,9 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 const en = {
   dear: 'Dear',
+  invitedBy: 'Invited by',
+  seatsReserved: (n: number) => `${n} ${n === 1 ? 'seat' : 'seats'} reserved in your honour`,
+  seatsLimit: (n: number) => `We have reserved ${n} ${n === 1 ? 'seat' : 'seats'} for you.`,
   welcome: 'Welcome to our celebration',
   tapToOpen: 'Tap to play our invitation',
   unfold: 'Unfold our invitation',
@@ -16,8 +19,10 @@ const en = {
   musicOn: 'With music · tap to turn off',
   musicOff: 'Music off · tap to play',
 
-  together: 'Together with our families',
-  inviteLine: 'With our families, we invite you to share a day of love, laughter and new beginnings.',
+  together: 'Together with their families',
+  inviteLine: 'request the pleasure of your company to celebrate their wedding',
+  venueAt: 'at',
+  dearComma: ',',
   blessings: 'With the blessings of our families',
   sonOf: 'Son of',
   daughterOf: 'Daughter of',
@@ -85,6 +90,9 @@ export type Strings = typeof en;
 
 const si: Strings = {
   dear: 'ආදරණීය',
+  invitedBy: 'ආරාධනා කරන්නේ',
+  seatsReserved: (n: number) => `ඔබ වෙනුවෙන් ආසන ${n}ක් වෙන් කර ඇත`,
+  seatsLimit: (n: number) => `ඔබ වෙනුවෙන් ආසන ${n}ක් වෙන් කර ඇත.`,
   welcome: 'අපගේ සැමරුමට ඔබව සාදරයෙන් පිළිගනිමු',
   tapToOpen: 'අපගේ ආරාධනය වාදනය කිරීමට ස්පර්ශ කරන්න',
   unfold: 'අපගේ ආරාධනය විවෘත කරන්න',
@@ -92,8 +100,10 @@ const si: Strings = {
   musicOn: 'සංගීතය සමඟ · නැවැත්වීමට ස්පර්ශ කරන්න',
   musicOff: 'සංගීතය නැත · වාදනයට ස්පර්ශ කරන්න',
 
-  together: 'අපගේ පවුල් සමඟ එක්ව',
-  inviteLine: 'ආදරය, සිනහව සහ නව ආරම්භයකින් පිරි දිනයක් අප සමඟ බෙදා ගැනීමට ඔබට ආදරයෙන් ආරාධනා කරමු.',
+  together: 'දෙපාර්ශ්වයේ දෙමාපියන්ගේ ආශීර්වාදය ඇතිව',
+  inviteLine: 'අපගේ විවාහ මංගල්‍යයට සහභාගී වන ලෙස ඔබට ගෞරවයෙන් ආරාධනා කරමු',
+  venueAt: '',
+  dearComma: ',',
   blessings: 'අපගේ දෙපාර්ශවයේ ආශිර්වාදය ඇතිව',
   sonOf: 'පුත්',
   daughterOf: 'දියණිය',
@@ -159,6 +169,9 @@ const si: Strings = {
 
 const ta: Strings = {
   dear: 'அன்புள்ள',
+  invitedBy: 'அழைப்பவர்',
+  seatsReserved: (n: number) => `உங்களுக்காக ${n} இருக்கைகள் ஒதுக்கப்பட்டுள்ளன`,
+  seatsLimit: (n: number) => `உங்களுக்காக ${n} இருக்கைகள் ஒதுக்கப்பட்டுள்ளன.`,
   welcome: 'எங்கள் கொண்டாட்டத்திற்கு உங்களை வரவேற்கிறோம்',
   tapToOpen: 'எங்கள் அழைப்பிதழை இயக்க தொடவும்',
   unfold: 'எங்கள் அழைப்பிதழைத் திறக்கவும்',
@@ -166,8 +179,10 @@ const ta: Strings = {
   musicOn: 'இசையுடன் · நிறுத்த தொடவும்',
   musicOff: 'இசை இல்லை · இயக்க தொடவும்',
 
-  together: 'எங்கள் குடும்பங்களுடன் இணைந்து',
-  inviteLine: 'அன்பு, சிரிப்பு மற்றும் புதிய தொடக்கங்கள் நிறைந்த ஒரு நாளை எங்களுடன் பகிர்ந்துகொள்ள உங்களை அன்புடன் அழைக்கிறோம்.',
+  together: 'இரு குடும்பங்களின் ஆசியுடன்',
+  inviteLine: 'எங்கள் திருமண விழாவில் கலந்துகொள்ள உங்களை அன்புடன் அழைக்கிறோம்',
+  venueAt: '',
+  dearComma: ',',
   blessings: 'எங்கள் குடும்பங்களின் ஆசீர்வாதத்துடன்',
   sonOf: 'மகன்',
   daughterOf: 'மகள்',
